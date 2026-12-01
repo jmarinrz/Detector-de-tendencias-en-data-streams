@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Demo · Detector de tendencias (Count-Min Sketch)</title>
+<style>html,body{background:#14213D!important;overflow:auto!important}body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh}#marco{width:min(96vw,1664px);aspect-ratio:1664/630}</style></head>
+<body><div id="marco"><style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%}</style>
+<canvas id="c"></canvas>
+<script>
+const W=1664,H=630,D=4,WC=64,P=65521,PHI=0.05,TICK=450,LOOP=50,END=47;
+const C=document.getElementById('c'),R=Math.min(2,window.devicePixelRatio||1);
+C.width=W*R;C.height=H*R;const g=C.getContext('2d');g.scale(R,R);
+const SANS='Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif',MONO='ui-monospace,Menlo,Consolas,"Courier New",monospace';
+const TX='#F7F6F1',MU='#9FB0C8',PA='#1F3157',OR='#DD6B20',LO='#F6AD55',BL='#90CDF4',NV='#14213D';
+function mul(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+const ART=['es:Medellín','en:Python','es:Colombia','en:Copa América','fr:Paris','de:Berlin','en:Bitcoin','es:Café','pt:Brasil','it:Roma','en:Linux','es:Antioquia','en:Moon','es:Bogotá','en:Wikipedia','fr:Tour de France','es:Metro de Medellín','en:Jazz','de:Fußball','es:Río Magdalena'];
+for(let k=1;ART.length<420;k++)ART.push('en:Artículo '+String(k).padStart(3,'0'));
+const BURST='es:Eclipse solar',CUM=[];let tot=0;ART.forEach((_,i)=>{tot+=1/(i+1);CUM.push(tot)});
+const hr=mul(13),A=[],B=[];for(let i=0;i<D;i++){A.push(1+Math.floor(hr()*(P-1)));B.push(Math.floor(hr()*P))}
+let rng,t0,N,T,EX,CA,XS,HI,CUR,ENT,MAXE,REP;
+function reset(){rng=mul(7);t0=performance.now();N=0;T=new Int32Array(D*WC);EX=new Map();CA=new Map();XS=new Map();HI=[];CUR=null;ENT=new Map();MAXE=0;REP=[]}
+function cols(n){let x=XS.get(n);if(x===undefined){x=fnv(n)%P;XS.set(n,x)}const c=[];for(let i=0;i<D;i++)c.push((A[i]*x+B[i])%P%WC);return c}
+function est(n){const c=cols(n);let m=1e9;for(let i=0;i<D;i++)m=Math.min(m,T[i*WC+c[i]]);return m}
+function pick(t){if(t>20&&t<38&&rng()<0.28)return BURST;const u=rng()*tot;let lo=0,hi=CUM.length-1;while(lo<hi){const m=(lo+hi)>>1;if(CUM[m]<u)lo=m+1;else hi=m}return ART[lo]}
+function step(n){N++;EX.set(n,(EX.get(n)||0)+1);const c=cols(n),v=[];for(let i=0;i<D;i++)v.push(++T[i*WC+c[i]]);const e=Math.min(...v);if(e>=PHI*N)CA.set(n,e);CUR={n,c,v,e};HI.unshift(n);if(HI.length>7)HI.pop()}
+function report(t){const th=PHI*N,L=[];for(const k of [...CA.keys()]){const e=est(k);if(e<th)CA.delete(k);else{CA.set(k,e);L.push([k,e,EX.get(k)])}}
+L.sort((a,b)=>b[1]-a[1]);for(const r of L){if(!ENT.has(r[0]))ENT.set(r[0],t);MAXE=Math.max(MAXE,r[1]-r[2])}REP=L.slice(0,6)}
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function box(x,y,w,h,r,f){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fillStyle=f;g.fill()}
+function font(sz,wt,m){g.font=(wt||'400')+' '+sz+'px '+(m?MONO:SANS)}
+function tx(s,x,y,sz,col,wt,m,al){font(sz,wt,m);g.fillStyle=col;g.textAlign=al||'left';g.fillText(s,x,y)}
+function fit(s,mw,sz,wt){font(sz,wt);if(g.measureText(s).width<=mw)return s;while(s.length>1&&g.measureText(s+'…').width>mw)s=s.slice(0,-1);return s+'…'}
+function heat(v,m){const t=m?Math.log(1+v)/Math.log(1+m):0,a=[42,61,102],b=[221,107,32];return'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')+')'}
+function draw(t){
+g.clearRect(0,0,W,H);
+box(0,0,340,560,16,PA);tx('Llegan eventos',24,44,24,MU);
+if(CUR){box(24,64,292,56,10,OR);tx(fit(CUR.n,260,28,'600'),40,101,28,NV,'600')}
+HI.slice(1,7).forEach((n,i)=>tx(fit(n,292,24),24,162+i*38,24,MU));
+tx('Columna en cada fila',24,420,24,MU);
+if(CUR)CUR.c.forEach((c,i)=>tx('h'+(i+1)+' → '+c,24,456+i*30,24,TX,'400',1));
+box(364,0,800,560,16,PA);tx('Count-Min Sketch: 4 filas × 64 = 256 contadores',388,44,24,MU);
+let mx=1;for(const v of T)mx=Math.max(mx,v);const gx=428,pt=(800-64-24)/WC;
+for(let i=0;i<D;i++){tx(String(i+1),396,80+i*74+42,24,MU);for(let j=0;j<WC;j++)box(gx+j*pt,80+i*74,pt-3,64,3,heat(T[i*WC+j],mx))}
+if(CUR){g.strokeStyle=LO;g.lineWidth=3;CUR.c.forEach((c,i)=>g.strokeRect(gx+c*pt-3,80+i*74-3,pt+3,70));
+const re=EX.get(CUR.n);tx('Estimado = mín('+CUR.v.join(', ')+') = '+CUR.e,388,420,24,TX,'600');
+tx('Real = '+re+'   →   error +'+(CUR.e-re),388,458,24,BL,'600')}
+tx('Cada evento suma 1 en una celda por fila:',388,510,24,MU);tx('las colisiones inflan, el mínimo corrige.',388,542,24,MU);
+box(1188,0,476,560,16,PA);tx('Tendencias: ≥ 5 % de N',1212,44,24,MU);
+tx('artículo',1212,90,24,MU);tx('estim. / real',1640,90,24,MU,'400',0,'right');
+const MOS=N>=60?REP:[];if(!MOS.length)tx(N<60?'Esperando más eventos…':'Todavía ninguna',1212,140,24,MU);
+MOS.forEach((r,i)=>{const y=140+i*66,nu=ENT.get(r[0])>12&&t-ENT.get(r[0])<9,nm=fit(r[0],nu?195:250,24,'600');
+tx(nm,1212,y,24,TX,'600');if(nu){font(24,'600');const w=g.measureText(nm).width;box(1212+w+12,y-24,84,32,8,OR);tx('nueva',1212+w+54,y-1,24,NV,'600',0,'center')}
+tx(r[1]+' / '+r[2],1640,y,24,TX,'400',1,'right');box(1212,y+12,Math.min(428,428*r[1]/N/0.4),8,4,r[0]===BURST?LO:BL)});
+tx('N = '+fmt(N)+' eventos   ·   distintos: '+EX.size+'   ·   error máx. en tendencias: +'+MAXE+'   ·   cota ε·N = '+Math.round(Math.E/WC*N),0,610,26,TX,'600');
+if(t>=END){box(452,220,760,110,16,'rgba(20,33,61,0.94)');tx('Fin de la ventana: el sketch se reinicia',832,288,32,TX,'600',0,'center')}}
+function tick(){const t=(performance.now()-t0)/1000;if(t>=LOOP){reset();draw(0);return}if(t<END){const k=t<5?1:t<10?4:30;for(let j=0;j<k;j++)step(pick(t));report(t)}draw(t)}
+reset();draw(0);setInterval(tick,TICK);
+</script>
+</div></body></html>

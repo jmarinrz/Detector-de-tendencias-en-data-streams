@@ -1,0 +1,159 @@
+% Compilar con XeLaTeX (en Overleaf: Menú → Compiler → XeLaTeX).
+% Las cifras de resultados vienen de macros.tex, que genera scripts/experimentos.py.
+\documentclass[11pt,a4paper]{article}
+\usepackage[top=1.6cm,bottom=1.7cm,left=1.8cm,right=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[no-math]{fontspec}
+\usepackage{mathptmx}            % matemáticas estilo Times
+\usepackage{polyglossia}
+\setdefaultlanguage{spanish}
+\gappto\captionsspanish{\renewcommand{\tablename}{Tabla}}
+\setmainfont{TeX Gyre Termes}    % texto (Times) con soporte Unicode
+\usepackage{graphicx,booktabs,tabularx,xcolor}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage[compact]{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl} % permite partir URL largas (la del repositorio) en cualquier punto
+\hypersetup{pdftitle={Detector de tendencias en data streams},pdfauthor={Equipo del proyecto}}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{array}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\usepackage{microtype}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titleformat{\subsection}[runin]{\normalsize\bfseries}{\thesubsection}{0.4em}{}[.]
+\titlespacing*{\subsection}{0pt}{4pt}{0.6em}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
+\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{2pt}
+\setlength{\textfloatsep}{8pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.85}
+\input{macros.tex}
+% ---- Completar antes de entregar ----
+\newcommand{\Integrantes}{Juan Esteban Marin · Diddier Javier Muñoz · Juan Sebastian Iriarte · Jeronimo Zapata}
+\newcommand{\Repo}{\url{https://github.com/jmarinrz/Detector-de-tendencias-en-data-streams}}
+% ---------------------------------------
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Prob}{\Pr}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries Detector de tendencias en data streams:\\[1pt] heavy hitters con Count-Min Sketch sobre el flujo de ediciones de Wikipedia}\\[4pt]
+\Integrantes\\[1pt]
+{\small Lógica y Representación III · Proyecto final · Temática: \textbf{Data Streams} · Ingeniería de Sistemas, Universidad de Antioquia}
+\end{center}
+\vspace{-4pt}
+
+\section{Planteamiento}
+\textbf{Contexto.} Wikimedia publica cada cambio de todos sus wikis públicos como un flujo continuo de eventos (servicio EventStreams, canal \texttt{recentchange})~\cite{wikimedia}. Saber \emph{qué artículos concentran la actividad ahora} sirve para detectar noticias en desarrollo, guerras de ediciones o vandalismo. Pero el flujo no termina, cada evento pasa una sola vez y contar exactamente exige un contador por artículo distinto, cuya memoria crece sin cota.
+
+\textbf{Problema.} Sobre el flujo de ediciones humanas (tipos \texttt{edit} y \texttt{new}, sin bots), dividido en ventanas consecutivas de \VentanaMin\ minutos, reportar al cierre de cada ventana $w$ el conjunto de \emph{tendencias}
+\[
+T_w=\{\,x : f_w(x)\ge \varphi N_w\,\},\qquad \varphi=\ParPhi\,\%,
+\]
+donde $f_w(x)$ son las ediciones del artículo $x$ y $N_w$ el total de la ventana. Debe hacerse en una pasada y con memoria fija que no dependa de $N_w$ ni del número de artículos distintos $D_w$. Como apoyo se estiman los artículos distintos ($F_0$), la concentración ($F_2$), si un artículo aparece por primera vez y una muestra uniforme de eventos.
+
+\textbf{Objetivo medible.} (i) Exhaustividad del 100\,\%: ninguna tendencia real se omite. (ii) Error de frecuencia $\hat f(x)-f(x)<\eps N$ con $\eps=\ParEps$ en al menos el $1-\delta=99\,\%$ de las consultas. (iii) Memoria del detector de tendencias por debajo de 64\,KB, constante en $N$. (iv) Procesar más rápido que la tasa de llegada.
+
+\textbf{Datos.} Con \texttt{capturar\_stream.py} se grabó una hora del flujo real (\CapturaFecha, desde las \CapturaInicio\ UTC): \CapturaTotal\ eventos de todos los tipos, el \CapturaBots\,\% de bots. Al dejar solo ediciones humanas quedan $N=\DatosN$ eventos (\DatosTasa\ por segundo) sobre $D=\DatosD$ páginas distintas de \CapturaWikis\ wikis; se descartó el último minuto, que formaba una ventana incompleta. Resultan \DatosVentanas\ ventanas de \VentanaMin\ minutos con $N_w\in[\DatosNwMin,\DatosNwMax]$ y $D_w\in[\DatosDwMin,\DatosDwMax]$. La Fig.~\ref{fig:res}a caracteriza el flujo: una cola larga con exponente $s\approx\DatosZipf$ en su tramo medio, donde la página más editada acapara solo el \DatosTopUno\,\% de los eventos y el \DatosUnicos\,\% aparece una sola vez. Para estudiar la escala se usó además un flujo simulado de 24\,h (899.145 eventos) con el mismo formato.
+
+\textbf{Supuestos.} Las funciones hash de cada fila se eligen al azar e independientemente de una familia universal; las ventanas se definen por la hora de emisión del evento (campo \texttt{dt}) y los eventos atrasados se asignan a la ventana abierta; una tendencia se mide en número de ediciones (no en editores distintos); el detector no conoce $N$ ni $D$ de antemano.
+
+\section{Modelación}
+\textbf{Modelo de flujo.} El flujo es una secuencia $a_1,\dots,a_N$ con $a_t\in U$ (artículos, universo desconocido). Su vector de frecuencias es $f(x)=|\{t:a_t=x\}|$ y sus momentos $F_k=\sum_x f(x)^k$: $F_0$ cuenta distintos, $F_1=N$ y $F_2$ mide concentración. Se exige una sola pasada y memoria $o(D)$.
+
+\textbf{Count-Min Sketch (técnica central)~\cite{cormode}.} Es una matriz $C\in\mathbb N^{d\times w}$ con $d$ funciones $h_j$ tomadas de la familia 2-universal de Carter y Wegman~\cite{carter}, $h_{a,b}(x)=((ax+b)\bmod p)\bmod w$ con $p=2^{31}-1$. Cada evento $a_t$ incrementa $C[j,h_j(a_t)]$ en las $d$ filas, y se estima $\hat f(x)=\min_j C[j,h_j(x)]$. Para cada fila,
+\begin{equation}
+C[j,h_j(x)]=f(x)+X_j,\qquad X_j=\textstyle\sum_{y\ne x,\;h_j(y)=h_j(x)} f(y)\;\ge 0,
+\end{equation}
+así que $\hat f(x)\ge f(x)$ siempre. Como $\Prob[h_j(y)=h_j(x)]\le 1/w$, se tiene $\mathbb E[X_j]\le N/w$. Por la desigualdad de Markov con $w=\lceil e/\eps\rceil$, $\Prob[X_j\ge\eps N]\le \mathbb E[X_j]/(\eps N)\le 1/(\eps w)\le e^{-1}$. Las filas son independientes y el mínimo falla solo si fallan todas:
+\begin{equation}
+\Prob\big[\hat f(x)-f(x)\ge\eps N\big]=\textstyle\prod_{j=1}^{d}\Prob[X_j\ge\eps N]\le e^{-d}\le\delta\quad\text{con } d=\lceil\ln(1/\delta)\rceil.
+\end{equation}
+La huella de 64 bits de cada título se reduce módulo $p$; dos artículos con igual residuo chocarían en todas las filas, lo que añade a $\delta$ a lo sumo $D/p<10^{-4}$.
+
+\textbf{Detección de tendencias.} Al llegar $x$ se actualiza el sketch y se consulta $\hat f(x)$; si $\hat f(x)\ge\varphi N(t)$, $x$ se guarda como candidato, y los candidatos que quedan por debajo del umbral se descartan periódicamente. Al cierre se reportan los candidatos con $\hat f(x)\ge\varphi N$. Esto da dos garantías:
+(a) \emph{Exhaustividad determinista}: si $f(x)\ge\varphi N$, en la última llegada de $x$ se cumple $\hat f(x)\ge f(x)\ge\varphi N\ge\varphi N(t)$, así que $x$ queda como candidato, ninguna poda posterior lo elimina y se reporta.
+(b) \emph{Precisión}: reportar un $x$ con $f(x)<(\varphi-\eps)N$ exige un error mayor que $\eps N$, lo que ocurre con probabilidad $\le\delta$. Los falsos positivos quedan confinados a la banda $[(\varphi-\eps)N,\varphi N)$.
+Con $\varphi=\ParPhi\,\%$, $\eps=\varphi/5=\ParEps$ y $\delta=\ParDelta$ resultan $w=\CmsW$ y $d=\CmsD$: \CmsMem\,KB de contadores de 32 bits, sin importar $N$ ni $D$.
+
+\textbf{Por qué este método.} El conteo exacto necesita $\Theta(D)$ memoria. El muestreo estima mal las frecuencias moderadas y no garantiza exhaustividad. Count-Min tiene garantías $(\eps,\delta)$ demostrables con las desigualdades del curso, responde por cualquier artículo y es \emph{lineal}: dos ventanas se combinan sumando sus tablas.
+
+\textbf{Estructuras complementarias.}
+\emph{HyperLogLog}~\cite{flajolet} ($F_0$): $m=2^{11}$ registros guardan el máximo número de ceros iniciales del hash; $\hat F_0=\alpha_m m^2/\sum_g 2^{-M[g]}$, con error estándar $1{,}04/\sqrt m=\HllSeTeo\,\%$.
+\emph{AMS}~\cite{ams} ($F_2$): $Z=\sum_t s(a_t)$ con signo $s$ de una familia 4-independiente (polinomio de grado 3 en $\mathbb Z_p$); $\mathbb E[Z^2]=F_2$ y $\operatorname{Var}(Z^2)\le 2F_2^2$. Por Chebyshev, la media de $s=\lceil 8/\eps^2\rceil$ copias falla con probabilidad $\le 1/4$. La mediana de $t$ medias falla solo si fallan al menos $t/2$, y por Chernoff eso ocurre con probabilidad $\le(4\cdot\tfrac14\cdot\tfrac34)^{t/2}=(3/4)^{t/2}$, de donde $t=\lceil 2\ln(1/\delta)/\ln(4/3)\rceil$.
+\emph{Bloom}~\cite{bloom} (¿artículo nuevo?): $m$ bits y $k$ posiciones por doble hashing~\cite{kirsch}; no hay falsos negativos y la tasa de falsos positivos es $(1-e^{-kn/m})^k$, mínima con $k=(m/n)\ln2$.
+\emph{Reservorio}~\cite{vitter}: el $i$-ésimo evento entra con probabilidad $k/i$ y reemplaza una posición uniforme; por inducción, $\Prob[x\in R]=k/n$ exacta.
+
+\textbf{Ajustes a la propuesta.} (1) AMS necesita una familia \emph{4-independiente}, no un hash de cuatro valores. (2) En la amplificación por mediana faltaba un factor 2: con $\eps=0{,}1$ y $\delta=0{,}05$ se requieren $t=21$ grupos, no 11. (3) MurmurHash no es una familia universal: para Count-Min y AMS se usan familias polinomiales con garantía demostrable. (4) La memoria de AMS debe contar los 4 coeficientes de hash de cada acumulador (24\,B en total, no 8). (5) Con hash de 64 bits cada registro de HyperLogLog necesita 6 bits, y se añade la corrección de rango pequeño (\emph{linear counting}).
+
+\section{Implementación y resultados}
+\textbf{Implementación.} En Python 3 con NumPy, el paquete \texttt{trends} tiene una clase por estructura con interfaz \texttt{add}/\allowbreak\texttt{query}. Cada evento se convierte una sola vez en una huella BLAKE2b de 64 bits que reciben todas las estructuras. El detector procesa evento a evento; el conteo exacto solo se mantiene para validar. Costo medido por evento: Count-Min con candidatos 7,2\,µs, HyperLogLog 1,1\,µs, Bloom 6,5\,µs, reservorio 0,3\,µs y AMS 79\,µs (actualiza $s\cdot t=4.200$ acumuladores). En conjunto procesa \Velocidad\ eventos/s, \VelRatio\ veces la tasa de llegada del flujo. Para reproducir: \texttt{python -m pytest} (16 pruebas) y \texttt{python scripts/experimentos.py <flujo>}, que regenera todas las figuras y cifras de este informe.
+
+\textbf{Validación.}
+(1) \emph{Caso calculable a mano}: con el flujo \texttt{AABCABD}, $w=4$, $d=2$ y hashes fijados, la prueba unitaria reproduce la tabla $\big[\begin{smallmatrix}4&2&0&1\\1&1&5&0\end{smallmatrix}\big]$ y $\hat f(\mathrm A)=\min(4,5)=4$ frente a $f(\mathrm A)=3$. Otras pruebas verifican a mano HyperLogLog con un solo elemento ($16\ln\frac{16}{15}$) y el insesgamiento de AMS, y comprueban que procesar evento a evento da el mismo estado que la construcción vectorizada de los barridos.
+(2) \emph{Cota de Count-Min}: se consultaron todas las páginas de las \DatosVentanas\ ventanas con 10 semillas y 6 valores de $\eps$ (Fig.~\ref{fig:res}b). Con $d=5$, solo \CmsFallosDCinco\ de \CmsConsultasDCinco\ millones de estimaciones superaron $\eps N$, una frecuencia de $\CmsFrecDCinco$ frente a la cota $e^{-5}\approx 6{,}7\cdot10^{-3}$. Con $\eps=\ParEps$ el error máximo fue $\CmsErrMax\,\eps N$. La Fig.~\ref{fig:res}c aísla el efecto de $d$: con una sola fila falla el \CmsFalloUnaFila\,\% de las consultas, frente a la cota de Markov de $36{,}8\,\%$, y cada fila adicional reduce los fallos más de diez veces. La cota es conservadora porque Markov solo usa la media: $X_j$ suma muchas frecuencias pequeñas, así que se concentra cerca de $\mathbb E[X_j]\approx0{,}37\,\eps N$ y rara vez llega a $\eps N$.
+(3) \emph{Tendencias}: hubo \HHReales\ tendencias reales en las \DatosVentanas\ ventanas y se reportaron \HHReportados: exhaustividad \Recall\ y precisión del \PrecMedia\,\%, sin falsos positivos, como predicen las garantías (a) y (b). El error máximo sobre una tendencia fue el \ErrSobreCota\,\% de $\eps N$, y nunca hubo más de \Candidatos\ candidatos simultáneos, así que el detector completo ocupó como máximo \MemTend\,KB. La Tabla~\ref{tab:ej} muestra la ventana con más tendencias. Las \EditoresTotal\ tendencias fueron ítems de Wikidata, cada uno editado en ráfaga por un único usuario (\EditoresUno\ de \EditoresTotal): el detector cuenta bien, pero muchas ediciones no equivalen a interés de muchas personas.
+(4) \emph{Memoria} (Fig.~\ref{fig:res}d): por ventana, el diccionario exacto ocupa entre \MemExMin\ y \MemExMax\,MB frente a \CmsMem\,KB del sketch (\RatioMem\ veces menos). En la hora completa el exacto llega a \MemExTotal\,MB y sigue creciendo (26\,MB en el flujo simulado de 24\,h), mientras el sketch permanece constante.
+(5) \emph{Complementos} (Tabla~\ref{tab:comp}): AMS, Bloom y el reservorio se comportan como predice la teoría. HyperLogLog con $m=2^{\HllB}$ se desvía (\HllSeObs\,\% frente a \HllSeTeo\,\%) porque cada ventana tiene $D_w\approx\HllRatioMin$--$\HllRatioMax\,m$, justo donde el algoritmo pasa de \emph{linear counting} a la fórmula armónica, que en ese rango tiene un sesgo positivo conocido~\cite{heule}; con $m=2^{10}$ y $2^{12}$, lejos del cambio, el error observado (\HllSeObsDiez\ y \HllSeObsDoce\,\%) queda bajo el teórico (\HllSeTeoDiez\ y \HllSeTeoDoce\,\%).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\textwidth]{../results/figuras/a_rango_frecuencia.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../results/figuras/b_countmin_error.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth]{../results/figuras/c_countmin_fallo.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../results/figuras/d_memoria.pdf}
+\caption{(a) Distribución rango-frecuencia del flujo real; la recta es el ajuste en el tramo medio. (b) Error de Count-Min frente a la memoria; la línea discontinua es la garantía $\eps$, que admite excepciones con probabilidad $\le\delta$. (c) Fracción de consultas con error $\ge\eps N$ según el número de filas $d$, frente a la cota $(1/e)^d$; ``0 fallos'': ninguno observado. (d) Memoria del conteo exacto frente a la de los sketches según crece el flujo.}
+\label{fig:res}
+\end{figure}
+
+\begin{table}[tb]
+\centering\small
+\caption{Salida del detector en la ventana con más tendencias ($N_w=\EjN$): frecuencia estimada $\hat f$ frente a la exacta $f$. El error nunca es negativo y no pasa de \EjErrMax, cuando la garantía permite hasta $\eps N_w\approx\EjCota$.}\label{tab:ej}
+\input{tabla_ejemplo.tex}
+\end{table}
+
+\begin{table}[tb]
+\centering\small
+\caption{Estructuras complementarias: garantía teórica frente a lo observado.}\label{tab:comp}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{3.6cm} L@{}}
+\toprule
+Estructura & Configuración y memoria & Garantía teórica & Observado \\
+\midrule
+HyperLogLog & $m=2^{11}$, 1,5\,KB & error estándar \HllSeTeo\,\% & \HllSeObs\,\% en \HllCorridas\ corridas; \HllDentro\,\% dentro de $\pm2\sigma$; error máximo por ventana \FCeroErr\,\% \\
+AMS & $s\le\AmsS$, $t=\AmsT$, 24\,B por acumulador & fallo de una media $\le25\,\%$; de la mediana $\le4{,}9\,\%$ & fallo de una media $\le\AmsFalloMedia\,\%$; de la mediana \AmsFalloMediana\,\%; desviación $\approx\AmsRatioStd$ veces la cota \\
+Bloom & $n=\BloomN$, $p=1\,\%$, $k=\BloomK$, \BloomMem\,KB & falsos positivos \BloomTeo\,\%, ningún falso negativo & \BloomObs\,\% en 200.000 consultas ajenas; 0 falsos negativos \\
+Reservorio & $n=1000$, $k=100$ & $\Prob[x\in R]=0{,}1$ para todo $x$ & $\chi^2=\ResChi$ con \ResGl\ g.l.\ ($p=\ResP$, \ResCorridas\ corridas); IC del 95\,\% cubre en el \ResCob\,\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\textbf{Qué no se pudo comprobar.} Con $d=5$ los fallos de Count-Min son tan raros que no alcanzan para estimar su probabilidad real; por eso el efecto de $d$ se midió con $d=1$ a $4$ (Fig.~\ref{fig:res}c). La captura real dura una hora: basta para validar las cotas con millones de consultas, pero deja solo \HHReales\ tendencias, pocas para estimar la precisión con margen. La escala de un día solo se probó con el flujo simulado, y no se midió la latencia de una conexión en vivo.
+
+\FloatBarrier
+\section{Conclusiones}
+El objetivo se cumple: con \CmsMem\,KB fijos, el detector encontró el 100\,\% de las tendencias del flujo real sin falsos positivos, el error de frecuencia quedó por debajo de $\eps N$ en todas las consultas salvo \CmsFallosDCinco\ de \CmsConsultasDCinco\ millones (se exigía el 99\,\%) y el procesamiento es unas \VelRatio\ veces más rápido que la llegada de datos. Las cotas de Count-Min, AMS, Bloom y el reservorio se cumplieron y resultaron conservadoras: Markov y Chebyshev sobreestiman la probabilidad de fallo al menos diez veces, así que bastaría menos memoria; HyperLogLog solo se desvió en la zona donde su sesgo es conocido. El hallazgo principal es de interpretación: en el flujo real las tendencias por número de ediciones fueron ráfagas de un solo usuario, así que contar ediciones mide actividad, no interés colectivo.
+\emph{Limitaciones y siguiente paso}: contar editores distintos (pares usuario--página deduplicados con el filtro de Bloom antes del Count-Min); ventanas deslizantes o con decaimiento, para no esperar al cierre de cada ventana; AMS clásico cuesta $O(st)$ por evento, y una variante tipo Count-Sketch lo haría en $O(t)$; y capturas reales más largas.
+Librerías: NumPy, Matplotlib, pytest y \texttt{hashlib} (BLAKE2b) de Python. \emph{Código, datos e instrucciones}:\\ \Repo
+
+\vspace{-4pt}
+\renewcommand{\refname}{Referencias}
+{\footnotesize
+\begin{thebibliography}{10}\setlength{\itemsep}{0pt}
+\bibitem{cormode} G. Cormode y S. Muthukrishnan. An improved data stream summary: the count-min sketch and its applications. \emph{J. Algorithms} 55(1):58--75, 2005.
+\bibitem{carter} J. L. Carter y M. N. Wegman. Universal classes of hash functions. \emph{J. Comput. Syst. Sci.} 18(2):143--154, 1979.
+\bibitem{flajolet} P. Flajolet, É. Fusy, O. Gandouet y F. Meunier. HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm. \emph{AofA}, DMTCS Proc. AH:137--156, 2007.
+\bibitem{ams} N. Alon, Y. Matias y M. Szegedy. The space complexity of approximating the frequency moments. \emph{J. Comput. Syst. Sci.} 58(1):137--147, 1999.
+\bibitem{bloom} B. H. Bloom. Space/time trade-offs in hash coding with allowable errors. \emph{Commun. ACM} 13(7):422--426, 1970.
+\bibitem{kirsch} A. Kirsch y M. Mitzenmacher. Less hashing, same performance: building a better Bloom filter. \emph{ESA 2006}, LNCS 4168:456--467.
+\bibitem{vitter} J. S. Vitter. Random sampling with a reservoir. \emph{ACM Trans. Math. Softw.} 11(1):37--57, 1985.
+\bibitem{heule} S. Heule, M. Nunkesser y A. Hall. HyperLogLog in practice: algorithmic engineering of a state of the art cardinality estimation algorithm. \emph{EDBT 2013}, 683--692.
+\bibitem{mmds} J. Leskovec, A. Rajaraman y J. D. Ullman. \emph{Mining of Massive Datasets}, 3.ª ed., cap. 4. Cambridge University Press, 2020.
+\bibitem{wikimedia} Wikimedia Foundation. Event Platform/EventStreams HTTP Service. \url{https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams} (consultado nov. 2026).
+\end{thebibliography}}
+\end{document}

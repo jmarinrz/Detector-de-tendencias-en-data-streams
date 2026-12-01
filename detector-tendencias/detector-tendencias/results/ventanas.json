@@ -1,0 +1,632 @@
+{
+ "config": {
+  "ventana_seg": 600,
+  "phi": 0.005,
+  "eps": 0.001,
+  "delta": 0.01,
+  "hll_b": 11,
+  "ams_eps": 0.2,
+  "ams_delta": 0.05,
+  "bloom_n": 2000000,
+  "bloom_p": 0.01,
+  "reservoir_k": 1000,
+  "seed": 0,
+  "validar": true
+ },
+ "eventos": 40994,
+ "segundos": 6.664151699980721,
+ "reservorio_enwiki": [
+  0.122,
+  0.020036682410957588
+ ],
+ "ventanas": [
+  {
+   "inicio": 1795978800,
+   "N": 7027,
+   "seg_proceso": 1.2152020998764783,
+   "F0_est": 4858.56370301495,
+   "F2_est": 33291.28,
+   "nuevos_bloom": 4858,
+   "tendencias": [
+    [
+     "wikidatawiki:Q7620503",
+     74
+    ],
+    [
+     "wikidatawiki:Q3630531",
+     63
+    ],
+    [
+     "wikidatawiki:Q3188509",
+     50
+    ],
+    [
+     "wikidatawiki:Q9208290",
+     44
+    ],
+    [
+     "wikidatawiki:Q142335971",
+     37
+    ]
+   ],
+   "emergentes": [
+    "wikidatawiki:Q142335971",
+    "wikidatawiki:Q3188509",
+    "wikidatawiki:Q3630531",
+    "wikidatawiki:Q7620503",
+    "wikidatawiki:Q9208290"
+   ],
+   "candidatos": 177,
+   "memoria_tendencias": 56504,
+   "memoria_sketches": 2595105,
+   "F0": 4858,
+   "F2": 31927,
+   "nuevos_exacto": 4858,
+   "hh_reales": 5,
+   "hh_reportados": 5,
+   "hh_correctos": 5,
+   "recall": 1.0,
+   "precision": 1.0,
+   "max_error_hh": 1,
+   "cota_eps_N": 7.027,
+   "min_f_reportado": 37,
+   "cota_phi_menos_eps": 28.108,
+   "memoria_exacta": 669293,
+   "top_exacto": [
+    [
+     "wikidatawiki:Q7620503",
+     73
+    ],
+    [
+     "wikidatawiki:Q3630531",
+     62
+    ],
+    [
+     "wikidatawiki:Q3188509",
+     50
+    ],
+    [
+     "wikidatawiki:Q9208290",
+     44
+    ],
+    [
+     "wikidatawiki:Q142335971",
+     37
+    ],
+    [
+     "wikidatawiki:Q142335935",
+     22
+    ],
+    [
+     "wikidatawiki:Q1318083",
+     15
+    ],
+    [
+     "wikidatawiki:Q2587890",
+     13
+    ],
+    [
+     "wikidatawiki:Q142335966",
+     12
+    ],
+    [
+     "commonswiki:Commons:Threshold of originality/de",
+     12
+    ]
+   ]
+  },
+  {
+   "inicio": 1795979400,
+   "N": 5992,
+   "seg_proceso": 0.967087300028652,
+   "F0_est": 4399.4223292987135,
+   "F2_est": 22150.54,
+   "nuevos_bloom": 4047,
+   "tendencias": [
+    [
+     "wikidatawiki:Q2082331",
+     71
+    ],
+    [
+     "wikidatawiki:Q28793586",
+     45
+    ]
+   ],
+   "emergentes": [
+    "wikidatawiki:Q2082331",
+    "wikidatawiki:Q28793586"
+   ],
+   "candidatos": 211,
+   "memoria_tendencias": 56912,
+   "memoria_sketches": 2595513,
+   "F0": 4389,
+   "F2": 21622,
+   "nuevos_exacto": 4047,
+   "hh_reales": 2,
+   "hh_reportados": 2,
+   "hh_correctos": 2,
+   "recall": 1.0,
+   "precision": 1.0,
+   "max_error_hh": 1,
+   "cota_eps_N": 5.992,
+   "min_f_reportado": 44,
+   "cota_phi_menos_eps": 23.968,
+   "memoria_exacta": 640802,
+   "top_exacto": [
+    [
+     "wikidatawiki:Q2082331",
+     71
+    ],
+    [
+     "wikidatawiki:Q28793586",
+     44
+    ],
+    [
+     "wikidatawiki:Q1318083",
+     26
+    ],
+    [
+     "wikidatawiki:Q18920313",
+     26
+    ],
+    [
+     "wikidatawiki:Q142335923",
+     25
+    ],
+    [
+     "wikidatawiki:Q142335999",
+     19
+    ],
+    [
+     "wikidatawiki:Q142335962",
+     16
+    ],
+    [
+     "wikidatawiki:Q2587890",
+     12
+    ],
+    [
+     "commonswiki:File:20260906 101533 HDR.jpg",
+     12
+    ],
+    [
+     "kawiki:პალეოანთროპოლოგია",
+     12
+    ]
+   ]
+  },
+  {
+   "inicio": 1795980000,
+   "N": 6648,
+   "seg_proceso": 0.8551249001175165,
+   "F0_est": 4795.218447199048,
+   "F2_est": 22209.26,
+   "nuevos_bloom": 4331,
+   "tendencias": [
+    [
+     "wikidatawiki:Q2445695",
+     69
+    ]
+   ],
+   "emergentes": [
+    "wikidatawiki:Q2445695"
+   ],
+   "candidatos": 202,
+   "memoria_tendencias": 56804,
+   "memoria_sketches": 2595405,
+   "F0": 4778,
+   "F2": 21574,
+   "nuevos_exacto": 4331,
+   "hh_reales": 1,
+   "hh_reportados": 1,
+   "hh_correctos": 1,
+   "recall": 1.0,
+   "precision": 1.0,
+   "max_error_hh": 1,
+   "cota_eps_N": 6.648000000000001,
+   "min_f_reportado": 68,
+   "cota_phi_menos_eps": 26.592000000000002,
+   "memoria_exacta": 719915,
+   "top_exacto": [
+    [
+     "wikidatawiki:Q2445695",
+     68
+    ],
+    [
+     "wikidatawiki:Q28793586",
+     29
+    ],
+    [
+     "wikidatawiki:Q124293272",
+     24
+    ],
+    [
+     "wikidatawiki:Q62884849",
+     19
+    ],
+    [
+     "wikidatawiki:Q142336035",
+     18
+    ],
+    [
+     "wikidatawiki:Q59846976",
+     14
+    ],
+    [
+     "wikidatawiki:Q223725",
+     14
+    ],
+    [
+     "commonswiki:File:Post Box-1027165, Killarney, Co. Kerry, Ireland.jpg",
+     13
+    ],
+    [
+     "wikidatawiki:Q18920313",
+     12
+    ],
+    [
+     "wikidatawiki:Q142336026",
+     12
+    ]
+   ]
+  },
+  {
+   "inicio": 1795980600,
+   "N": 6726,
+   "seg_proceso": 1.1680594000499696,
+   "F0_est": 4693.811595046972,
+   "F2_est": 16531.3,
+   "nuevos_bloom": 4308,
+   "tendencias": [],
+   "emergentes": [],
+   "candidatos": 209,
+   "memoria_tendencias": 56888,
+   "memoria_sketches": 2595489,
+   "F0": 4899,
+   "F2": 16038,
+   "nuevos_exacto": 4308,
+   "hh_reales": 0,
+   "hh_reportados": 0,
+   "hh_correctos": 0,
+   "recall": 1.0,
+   "precision": 1.0,
+   "max_error_hh": 0,
+   "cota_eps_N": 6.726,
+   "min_f_reportado": 0,
+   "cota_phi_menos_eps": 26.904,
+   "memoria_exacta": 722043,
+   "top_exacto": [
+    [
+     "wikidatawiki:Q142327362",
+     18
+    ],
+    [
+     "commonswiki:File:Renault 6 branco junto a um muro de pedra na Madeira em 2025 (54273079146).jpg",
+     17
+    ],
+    [
+     "mediawikiwiki:Skin:Timeless/it",
+     15
+    ],
+    [
+     "wikidatawiki:Q134476071",
+     15
+    ],
+    [
+     "ruwiki:Участник:EyeBot/Запросы на блокировку",
+     14
+    ],
+    [
+     "commonswiki:File:Post Box-1027165, Killarney, Co. Kerry, Ireland.jpg",
+     13
+    ],
+    [
+     "wikidatawiki:Q142336049",
+     13
+    ],
+    [
+     "wikidatawiki:Q142335962",
+     12
+    ],
+    [
+     "wikidatawiki:Q18920313",
+     12
+    ],
+    [
+     "wikidatawiki:Q105925343",
+     12
+    ]
+   ]
+  },
+  {
+   "inicio": 1795981200,
+   "N": 7241,
+   "seg_proceso": 1.192916499916464,
+   "F0_est": 5122.932522871741,
+   "F2_est": 31187.8,
+   "nuevos_bloom": 4381,
+   "tendencias": [
+    [
+     "wikidatawiki:Q142327371",
+     61
+    ],
+    [
+     "wikidatawiki:Q142327376",
+     58
+    ],
+    [
+     "wikidatawiki:Q142328036",
+     51
+    ],
+    [
+     "wikidatawiki:Q142327382",
+     48
+    ]
+   ],
+   "emergentes": [
+    "wikidatawiki:Q142327371",
+    "wikidatawiki:Q142327376",
+    "wikidatawiki:Q142327382",
+    "wikidatawiki:Q142328036"
+   ],
+   "candidatos": 204,
+   "memoria_tendencias": 56828,
+   "memoria_sketches": 2595429,
+   "F0": 4982,
+   "F2": 31143,
+   "nuevos_exacto": 4381,
+   "hh_reales": 4,
+   "hh_reportados": 4,
+   "hh_correctos": 4,
+   "recall": 1.0,
+   "precision": 1.0,
+   "max_error_hh": 2,
+   "cota_eps_N": 7.2410000000000005,
+   "min_f_reportado": 48,
+   "cota_phi_menos_eps": 28.964000000000002,
+   "memoria_exacta": 773493,
+   "top_exacto": [
+    [
+     "wikidatawiki:Q142327371",
+     61
+    ],
+    [
+     "wikidatawiki:Q142327376",
+     56
+    ],
+    [
+     "wikidatawiki:Q142328036",
+     50
+    ],
+    [
+     "wikidatawiki:Q142327382",
+     48
+    ],
+    [
+     "wikidatawiki:Q142327364",
+     27
+    ],
+    [
+     "wikidatawiki:Q142336132",
+     26
+    ],
+    [
+     "wikidatawiki:Q124300405",
+     22
+    ],
+    [
+     "wikidatawiki:Q142336134",
+     18
+    ],
+    [
+     "wikidatawiki:Q952617",
+     17
+    ],
+    [
+     "wikidatawiki:Q3525620",
+     17
+    ]
+   ]
+  },
+  {
+   "inicio": 1795981800,
+   "N": 6642,
+   "seg_proceso": 1.0975830999668688,
+   "F0_est": 5158.243353106059,
+   "F2_est": 25443.82,
+   "nuevos_bloom": 4312,
+   "tendencias": [
+    [
+     "wikidatawiki:Q142328126",
+     71
+    ],
+    [
+     "wikidatawiki:Q142328036",
+     51
+    ]
+   ],
+   "emergentes": [
+    "wikidatawiki:Q142328126"
+   ],
+   "candidatos": 200,
+   "memoria_tendencias": 56780,
+   "memoria_sketches": 2595381,
+   "F0": 4959,
+   "F2": 24534,
+   "nuevos_exacto": 4312,
+   "hh_reales": 2,
+   "hh_reportados": 2,
+   "hh_correctos": 2,
+   "recall": 1.0,
+   "precision": 1.0,
+   "max_error_hh": 0,
+   "cota_eps_N": 6.642,
+   "min_f_reportado": 51,
+   "cota_phi_menos_eps": 26.568,
+   "memoria_exacta": 737761,
+   "top_exacto": [
+    [
+     "wikidatawiki:Q142328126",
+     71
+    ],
+    [
+     "wikidatawiki:Q142328036",
+     51
+    ],
+    [
+     "wikidatawiki:Q647099",
+     32
+    ],
+    [
+     "wikidatawiki:Q142330324",
+     31
+    ],
+    [
+     "wikidatawiki:Q84306279",
+     27
+    ],
+    [
+     "wikidatawiki:Q6188028",
+     19
+    ],
+    [
+     "wikidatawiki:Q142336672",
+     17
+    ],
+    [
+     "wikidatawiki:Q72525724",
+     13
+    ],
+    [
+     "commonswiki:File:Sign-1027170, Killarney, Co. Kerry, Ireland.jpg",
+     13
+    ],
+    [
+     "kawiki:უერდი მარა",
+     12
+    ]
+   ]
+  },
+  {
+   "inicio": 1795982400,
+   "N": 718,
+   "seg_proceso": 0.13685350003652275,
+   "F0_est": 620.071469815895,
+   "F2_est": 1004.14,
+   "nuevos_bloom": 510,
+   "tendencias": [
+    [
+     "wikidatawiki:Q142331954",
+     7
+    ],
+    [
+     "wikidatawiki:Q142336597",
+     6
+    ],
+    [
+     "wikidatawiki:Q142330324",
+     5
+    ],
+    [
+     "wikidatawiki:Q142336672",
+     5
+    ],
+    [
+     "commonswiki:File:Road photo from June 15, 2003 68.jpg",
+     4
+    ],
+    [
+     "wikidatawiki:Q142336711",
+     4
+    ],
+    [
+     "wikidatawiki:Q142336716",
+     4
+    ],
+    [
+     "wikidatawiki:Q142336715",
+     4
+    ],
+    [
+     "wikidatawiki:Q19463532",
+     4
+    ],
+    [
+     "wikidatawiki:Q106694676",
+     4
+    ]
+   ],
+   "emergentes": [
+    "commonswiki:File:Road photo from June 15, 2003 68.jpg",
+    "wikidatawiki:Q106694676",
+    "wikidatawiki:Q142330324",
+    "wikidatawiki:Q142331954",
+    "wikidatawiki:Q142336597",
+    "wikidatawiki:Q142336672",
+    "wikidatawiki:Q142336711",
+    "wikidatawiki:Q142336715",
+    "wikidatawiki:Q142336716",
+    "wikidatawiki:Q19463532"
+   ],
+   "candidatos": 195,
+   "memoria_tendencias": 56720,
+   "memoria_sketches": 2595321,
+   "F0": 634,
+   "F2": 1012,
+   "nuevos_exacto": 510,
+   "hh_reales": 10,
+   "hh_reportados": 10,
+   "hh_correctos": 10,
+   "recall": 1.0,
+   "precision": 1.0,
+   "max_error_hh": 0,
+   "cota_eps_N": 0.718,
+   "min_f_reportado": 4,
+   "cota_phi_menos_eps": 2.872,
+   "memoria_exacta": 110463,
+   "top_exacto": [
+    [
+     "wikidatawiki:Q142331954",
+     7
+    ],
+    [
+     "wikidatawiki:Q142336597",
+     6
+    ],
+    [
+     "wikidatawiki:Q142330324",
+     5
+    ],
+    [
+     "wikidatawiki:Q142336672",
+     5
+    ],
+    [
+     "commonswiki:File:Road photo from June 15, 2003 68.jpg",
+     4
+    ],
+    [
+     "wikidatawiki:Q142336711",
+     4
+    ],
+    [
+     "wikidatawiki:Q19463532",
+     4
+    ],
+    [
+     "wikidatawiki:Q142336715",
+     4
+    ],
+    [
+     "wikidatawiki:Q142336716",
+     4
+    ],
+    [
+     "wikidatawiki:Q106694676",
+     4
+    ]
+   ],
+   "incompleta": true
+  }
+ ]
+}
